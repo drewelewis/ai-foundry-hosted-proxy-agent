@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+name: ai-foundry-hosted-proxy-agent
+
+infra:
+  provider: bicep
+  path: ./infra
+
+hooks:
+  postprovision:
+    shell: pwsh
+    run: |
+      # Write .env from azd outputs
+      $envValues = azd env get-values | ConvertFrom-StringData
+      @(
+        "AZURE_AI_PROJECT_ENDPOINT=$($envValues.AZURE_AI_PROJECT_ENDPOINT)"
+        "AZURE_AI_MODEL_DEPLOYMENT_NAME=gpt-4o-mini"
+        "AZURE_CONTAINER_REGISTRY_ENDPOINT=$($envValues.AZURE_CONTAINER_REGISTRY_ENDPOINT)"
+        "AZURE_SUBSCRIPTION_ID=$($envValues.AZURE_SUBSCRIPTION_ID)"
+        "AZURE_RESOURCE_GROUP=$($envValues.AZURE_RESOURCE_GROUP)"
+        "APPLICATIONINSIGHTS_CONNECTION_STRING=$($envValues.APPLICATIONINSIGHTS_CONNECTION_STRING)"
+      ) | Set-Content -Path .env
+      Write-Host "Wrote .env file"
+
+      # Build image, create agent, start container
+      & ./scripts/deploy-agent.ps1
+
+requiredVersions:
+  extensions:
+    # the azd ai agent extension is required for this template
+    "azure.ai.agents": ">=0.1.0-preview"

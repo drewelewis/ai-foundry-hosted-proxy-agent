@@ -1,0 +1,5 @@
+azure-ai-agentserver-agentframework==1.0.0b12
+azure-ai-projects==2.0.0b2
+starlette<1.0.0
+python-dotenv==1.1.1
+azure-monitor-opentelemetry==1.8.1
